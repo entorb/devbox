@@ -11,8 +11,9 @@ Commit after each feature, format: `<type>: <description>`
 
 ## Continuous improvement
 
-- if a complex problem was solved or a bug fixed, update the nearest AGENTS.md (crate-level if the issue is crate-specific) to prevent similar issues.
+- if a complex problem was solved or a bug fixed, update the nearest AGENTS.md to prevent similar issues
 - if many tokens were used on a task, suggest ways for token reduction
+- if you write scripts, that can/should be reused for other agent tasks, propose to store it to the repo in `./scripts/`
 
 ## How-to fix Dependency Vulnerabilities that collide with cooldown
 

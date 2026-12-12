@@ -21,7 +21,7 @@ FROM ubuntu:${UBUNTU_VERSION}
 # => Base apt packages
 #
 
-RUN apt-get update \
+RUN DEBIAN_FRONTEND=noninteractive apt-get update \
  && apt-get install -y --no-install-recommends \
       build-essential \
       ca-certificates \
@@ -49,11 +49,17 @@ RUN apt-get update \
       shellcheck \
       sqlite3 \
       tree \
+      tzdata \
       unzip \
       vim \
       xdotool
 
 RUN rm -rf /var/lib/apt/lists/*
+
+# German time: TZ env covers most tools, the symlink covers the ones that read /etc/localtime.
+ENV TZ=Europe/Berlin
+RUN ln -snf /usr/share/zoneinfo/Europe/Berlin /etc/localtime \
+ && printf 'Europe/Berlin\n' > /etc/timezone
 
 # the binary is fdfind on debian/ubuntu (name clash with fdclone); agents and muscle memory say fd
 RUN ln -s /usr/bin/fdfind /usr/local/bin/fd

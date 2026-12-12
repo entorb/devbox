@@ -13,12 +13,14 @@ gpasswd
 korrekturleser
 librsvg
 libxkbcommon
+localtime
 lockfiles
 mindchat
 mountpoint
 ncdu
 netcat
 nicegui
+noninteractive
 opencode
 openrouter
 oura
@@ -38,7 +40,9 @@ strava
 streamlit
 torben
 trixie
+tzdata
 usermod
 venv
 venvs
 vite
+zoneinfo

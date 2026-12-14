@@ -15,7 +15,7 @@ After changes, just start the container again, no rebuild needed.
 # one-off command
 # (re)build the image
 ./devbox build
-# update opencode, claude, and tool-configs (rtk/ctx7/codegraph)
+# update opencode, claude, kimi, and tool-configs (rtk/ctx7/codegraph)
 ./devbox update
 # update everything else; nothing is pinned, all resolve latest
 ./devbox build --no-cache --pull
@@ -24,6 +24,16 @@ After changes, just start the container again, no rebuild needed.
 # wipe container home: logins, sessions, history
 ./devbox reset
 ```
+
+## Coding agents
+
+| Agent            | Command    | Lives in                     | Login                         | Update                |
+| ---------------- | ---------- | ---------------------------- | ----------------------------- | --------------------- |
+| OpenCode         | `opencode` | `~/.npm-global` (volume)     | provider inside               | `./devbox update`     |
+| Claude Code      | `claude`   | `~/.npm-global` (volume)     | `/login`                      | `./devbox update`     |
+| Kimi Code        | `kimi`     | `~/.npm-global` (volume)     | `kimi login`                  | `./devbox update`     |
+| Kiro CLI         | `kiro-cli` | `/usr/local/bin` (image)     | `kiro-cli login`              | `./devbox build --no-cache` |
+| Antigravity CLI  | `agy`      | `/usr/local/bin` (image)     | `GEMINI_API_KEY` from `.env`  | `./devbox build --no-cache` |
 
 ## Initialization
 
@@ -40,6 +50,10 @@ Nothing is baked in. Log in once inside; it lives in the `devbox-home` volume an
 # Claude Code, in the box shell after quitting OpenCode
 claude
  /login
+
+# Kimi Code, Kiro CLI; Antigravity needs only GEMINI_API_KEY in .env
+kimi login
+kiro-cli login
 ```
 
 ## Layout
@@ -65,12 +79,12 @@ flowchart LR
   subgraph box["container (--rm, uid 1000 't')"]
     direction TB
     subgraph img["image 'devbox'"]
-      tools["/usr/local — node, npm, pnpm, uv, go, rust,<br>cargo-shear, cargo-deny, biome, ruff, prek, rumdl, rtk, codegraph, apt packages"]
+      tools["/usr/local — node, npm, pnpm, uv, go, rust,<br>cargo-shear, cargo-deny, biome, ruff, prek, rumdl, rtk, codegraph, kiro-cli, agy, apt packages"]
       browser["/opt/ms-playwright — chromium-headless-shell<br>/opt/uv-tools — python tool venvs"]
       binary["/usr/local/bin/tool-config"]
     end
     subgraph vol["volume 'devbox-home' — /home/t"]
-      agents["~/.npm-global — claude, opencode<br>(self-updating, hence not in the image)"]
+      agents["~/.npm-global — claude, opencode, kimi<br>(self-updating, hence not in the image)"]
       state["logins, MCP + rtk config, opencode.json,<br>.gitconfig, ~/.claude/projects, opencode.db, history"]
       rules["~/.claude/rules/agents.md<br>~/.config/opencode/rules/agents.md"]
     end

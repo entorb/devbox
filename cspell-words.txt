@@ -10,6 +10,8 @@ fdclone
 fdfind
 gopath
 gpasswd
+kimi
+kiro
 korrekturleser
 librsvg
 libxkbcommon

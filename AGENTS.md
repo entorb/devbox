@@ -26,7 +26,8 @@ behavior changes.
 - **What must survive `./devbox reset` goes to `/usr/local` or `/opt`**, root-owned. Only the two
   agents live in the volume (`~/.npm-global`), so their own updaters can replace them.
 - **No host secrets pass in.** No ssh agent, no docker socket, no provider keys, no host env.
-  `CONTEXT7_KEY` is the single exception and only on `./devbox update`.
+  Exceptions: `CONTEXT7_KEY` only on `./devbox update`, and `.env`'s `GEMINI_API_KEY` on every
+  run (Antigravity reads it from the env only).
 - **Nothing is version-pinned in the `Dockerfile`** on purpose: `./devbox build --no-cache --pull`
   is the update path.
 - No `sudo` inside, `--cap-drop ALL --security-opt no-new-privileges`. Keep it that way.
@@ -37,6 +38,24 @@ behavior changes.
   clobbers the other's platform binaries.
 - Build-time commands that could prompt need their non-interactive flag plus `</dev/null`
   (`rtk init --auto-patch`, `ctx7 setup --oauth -y`) — a prompt hangs the build.
+- Never `curl … | bash … </dev/null`: the redirect replaces the piped script as bash's stdin, the
+  installer silently does nothing. Download to `/tmp/x`, then `bash /tmp/x … </dev/null`.
+
+## Adding a coding agent
+
+Decide first: self-updating npm package → volume; standalone binary/installer → root-owned image.
+
+- **npm (volume)**: add to the `npm install -g` list in `Dockerfile`; if it has a `postinstall`
+  (`npm view <pkg> scripts`), add it to `npm_config_allow_scripts` in **both** `Dockerfile` and
+  `devbox`; in `devbox update` add `<bin> --version || npm install -g <pkg>@latest` (old volumes
+  lack it) plus its own upgrade command.
+- **installer (image)**: install into `/usr/local/bin` as root (installer's global/`--dir` flag),
+  disable its self-updater via env, `--version` check at the end of the `RUN`.
+- Keys: parse from `.env` in `devbox`, pass by name (`-e VAR`), list in `.env.EXAMPLE` and the
+  secrets invariant above. Volume-side config goes into `scripts/tool-config.sh`.
+- Docs: row in README's "Coding agents" table, layout diagram, `./devbox update` comment.
+- Verify: `./devbox build`, `./devbox update </dev/null`, then
+  `./devbox -- bash -lc '<bin> --version' </dev/null`.
 
 ## Checks
 
@@ -50,3 +69,6 @@ Unknown words land in `cspell-words-missing.txt`; fix the typo or move append wo
 
 Touching the image means `./devbox build` before claiming it works; a container run is the only
 real test of `docker run` flag changes.
+
+Without a tty `./devbox build` prints one line, or the last 40 log lines on failure; the full log
+is `$TMPDIR/devbox-build.log`. Read that instead of rerunning or grepping the build.

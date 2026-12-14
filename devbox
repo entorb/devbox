@@ -143,6 +143,9 @@ case "${1-}" in
       # the npm reinstall is what rebuilds it
       opencode --version >/dev/null 2>&1 || npm install -g @opencode/cli@latest || true
       opencode upgrade || true
+      # existing volumes predate kimi: install it there, else let it upgrade itself
+      kimi --version >/dev/null 2>&1 || npm install -g @moonshot-ai/kimi-code@latest || true
+      kimi upgrade -y || true
       rtk init --global --auto-patch </dev/null
       rtk init --global --opencode --auto-patch </dev/null
       for agent in --claude --opencode; do
@@ -344,6 +347,12 @@ fi
 # it is written into the agents' MCP config, not left in the environment of an interactive run.
 keys=()
 [[ -n ${CONTEXT7_KEY-} ]] && keys+=(-e CONTEXT7_KEY)
+# second exception: GEMINI_API_KEY from .env goes to Antigravity on every run
+# (agy reads it from the env only, modelProvider=gemini is set by tool-config). By name, never argv.
+if [[ -f $DIR/.env ]]; then
+  GEMINI_API_KEY="$(sed -n 's/^GEMINI_API_KEY=//p' "$DIR/.env" | head -1 | tr -d '\r"'"'"' ')"
+  [[ -n $GEMINI_API_KEY ]] && export GEMINI_API_KEY && keys+=(-e GEMINI_API_KEY)
+fi
 
 # started from inside a mounted repo (matched by name, e.g. ~/GitHub/timer): land in /code/timer
 workdir=/code
@@ -389,6 +398,6 @@ docker run --rm -i $([[ -t 0 ]] && echo -t) \
   -e HOST=0.0.0.0 \
   -e STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
   -e STREAMLIT_SERVER_HEADLESS=true \
-  -e npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli \
+  -e npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli,@moonshot-ai/kimi-code \
   ${git_env[@]+"${git_env[@]}"} \
   "$IMAGE" "$@"

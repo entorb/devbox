@@ -182,6 +182,30 @@ RUN curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/ins
  && codegraph --version
 
 #
+# => kiro-cli via install.sh
+#
+
+# root-owned like rtk: Q_INSTALL_GLOBAL puts the single binary in /usr/local/bin, survives reset.
+# --no-modify-path: no shell rc edits; --force: never wait on a /dev/tty prompt. Update = rebuild.
+# via a file, not a pipe: </dev/null would otherwise replace the piped script as bash's stdin
+RUN curl -fsSL https://cli.kiro.dev/install -o /tmp/kiro-install \
+ && Q_INSTALL_GLOBAL=1 bash /tmp/kiro-install --no-modify-path --force </dev/null \
+ && rm /tmp/kiro-install \
+ && kiro-cli --version
+
+#
+# => antigravity cli (agy) via install.sh
+#
+
+# root-owned in /usr/local/bin like kiro; its background self-update could not write there,
+# so it is switched off: update = rebuild. The install script verifies the sha512.
+ENV AGY_CLI_DISABLE_AUTO_UPDATE=true
+RUN curl -fsSL https://antigravity.google/cli/install.sh -o /tmp/agy-install \
+ && bash /tmp/agy-install --dir /usr/local/bin </dev/null \
+ && rm -rf /tmp/agy-install /root/.cache/antigravity \
+ && agy --version
+
+#
 # => playwright + headless chromium
 #
 
@@ -234,7 +258,7 @@ RUN mkdir -p /home/t/.config/opencode/rules /home/t/.claude/rules \
 # The launcher passes the same list again, because -e beats this ENV and older images only
 # name opencode-ai.
 ENV NPM_CONFIG_PREFIX=/home/t/.npm-global \
-    npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli \
+    npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli,@moonshot-ai/kimi-code \
     PATH=/home/t/.npm-global/bin:$PATH
 
 #
@@ -245,12 +269,13 @@ USER t
 WORKDIR /code
 
 #
-# => user-level install of opencode and claude
+# => user-level install of opencode, claude and kimi
 #
 
 RUN npm install -g \
       @anthropic-ai/claude-code \
       @opencode/cli \
+      @moonshot-ai/kimi-code \
  && npm cache clean --force
 
 #

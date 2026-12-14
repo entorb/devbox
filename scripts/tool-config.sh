@@ -16,6 +16,13 @@ jq --arg p "$HOME/.config/opencode/rules/agents.md" \
   '.instructions = [$p] | .formatter = true' "$oc" >"$oc.new"
 mv "$oc.new" "$oc"
 
+# antigravity: API-key route, the key arrives as GEMINI_API_KEY from the launcher
+ag=$HOME/.gemini/antigravity-cli/settings.json
+mkdir -p "${ag%/*}"
+[ -f "$ag" ] || echo '{}' >"$ag"
+jq '.modelProvider = "gemini"' "$ag" >"$ag.new"
+mv "$ag.new" "$ag"
+
 # codegraph MCP (+ prompt hook for claude). Runs after the opencode.json step so it merges into
 # that file instead of creating opencode.jsonc. Re-runs are no-ops. Needs the image's codegraph.
 codegraph install -t claude,opencode -l global -y </dev/null

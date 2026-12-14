@@ -73,7 +73,20 @@ case "${1-}" in
   build)
     shift
     old="$(docker image inspect -f '{{.Id}}' "$IMAGE" 2>/dev/null || true)"
-    docker build -t "$IMAGE" "$@" "$DIR"
+    if [[ -t 1 ]]; then
+      docker build -t "$IMAGE" "$@" "$DIR"
+    else
+      # no tty (agents, pipes): BuildKit's plain log runs to thousands of lines; keep it in a
+      # file and show only its tail on failure -- that tail holds the failing step's own output
+      log="${TMPDIR:-/tmp}"
+      log="${log%/}/devbox-build.log"
+      docker build --progress=plain -t "$IMAGE" "$@" "$DIR" >"$log" 2>&1 || {
+        tail -n 40 "$log" >&2
+        echo "devbox: build failed, full log: $log" >&2
+        exit 1
+      }
+      echo "devbox: built $IMAGE (log: $log)"
+    fi
     # the replaced image would linger untagged; a box still running on it keeps it, hence || true
     [[ -z $old || $old == "$(docker image inspect -f '{{.Id}}' "$IMAGE")" ]] ||
       docker image rm "$old" >/dev/null 2>&1 || true

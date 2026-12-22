@@ -145,18 +145,20 @@ ENV CARGO_HOME=/home/t/.cargo \
 # (node 26 still ships npm 11, where the flag is silently ignored -- hence the explicit upgrade)
 RUN npm install -g npm@12 \
  && npm install -g --allow-scripts=pnpm \
-      pnpm \
-      @biomejs/biome \
+       pnpm \
+       @biomejs/biome \
  && npm cache clean --force
 
 #
-# => ruff, prek, rumdl via uv
+# => ruff, prek, rumdl, mistral-vibe via uv
 #
 
 # python-based CLIs into /usr/local so they survive a home-volume reset, unlike ~/.local/bin
 RUN UV_TOOL_BIN_DIR=/usr/local/bin uv tool install prek \
  && UV_TOOL_BIN_DIR=/usr/local/bin uv tool install rumdl \
- && UV_TOOL_BIN_DIR=/usr/local/bin uv tool install ruff
+ && UV_TOOL_BIN_DIR=/usr/local/bin uv tool install ruff \
+ && UV_TOOL_BIN_DIR=/usr/local/bin uv tool install mistral-vibe \
+ && vibe --version
 
 #
 # => rtk via install.sh
@@ -258,7 +260,7 @@ RUN mkdir -p /home/t/.config/opencode/rules /home/t/.claude/rules \
 # The launcher passes the same list again, because -e beats this ENV and older images only
 # name opencode-ai.
 ENV NPM_CONFIG_PREFIX=/home/t/.npm-global \
-    npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli,@moonshot-ai/kimi-code \
+    npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli,@moonshot-ai/kimi-code,coderabbit \
     PATH=/home/t/.npm-global/bin:$PATH
 
 #
@@ -276,6 +278,7 @@ RUN npm install -g \
       @anthropic-ai/claude-code \
       @opencode/cli \
       @moonshot-ai/kimi-code \
+      coderabbit \
  && npm cache clean --force
 
 #

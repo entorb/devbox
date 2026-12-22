@@ -34,6 +34,8 @@ After changes, just start the container again, no rebuild needed.
 | Kimi Code        | `kimi`     | `~/.npm-global` (volume)     | `kimi login`                  | `./devbox update`     |
 | Kiro CLI         | `kiro-cli` | `/usr/local/bin` (image)     | `kiro-cli login`              | `./devbox build --no-cache` |
 | Antigravity CLI  | `agy`      | `/usr/local/bin` (image)     | `GEMINI_API_KEY` from `.env`  | `./devbox build --no-cache` |
+| Coderabbit       | `coderabbit` | `~/.npm-global` (volume)    | `coderabbit login`            | `./devbox update`     |
+| Mistral Vibe     | `vibe`       | `/usr/local/bin` (image)    | `vibe login`                  | `./devbox build --no-cache` |
 
 ## Initialization
 
@@ -51,9 +53,12 @@ Nothing is baked in. Log in once inside; it lives in the `devbox-home` volume an
 claude
  /login
 
-# Kimi Code, Kiro CLI; Antigravity needs only GEMINI_API_KEY in .env
 kimi login
 kiro-cli login
+coderabbit login
+vibe login
+
+# Antigravity needs only GEMINI_API_KEY in .env
 ```
 
 ## Layout
@@ -79,12 +84,12 @@ flowchart LR
   subgraph box["container (--rm, uid 1000 't')"]
     direction TB
     subgraph img["image 'devbox'"]
-      tools["/usr/local — node, npm, pnpm, uv, go, rust,<br>cargo-shear, cargo-deny, biome, ruff, prek, rumdl, rtk, codegraph, kiro-cli, agy, apt packages"]
+      tools["/usr/local — node, npm, pnpm, uv, go, rust,<br>cargo-shear, cargo-deny, biome, ruff, prek, rumdl, rtk, codegraph, vibe, kiro-cli, agy, apt packages"]
       browser["/opt/ms-playwright — chromium-headless-shell<br>/opt/uv-tools — python tool venvs"]
       binary["/usr/local/bin/tool-config"]
     end
     subgraph vol["volume 'devbox-home' — /home/t"]
-      agents["~/.npm-global — claude, opencode, kimi<br>(self-updating, hence not in the image)"]
+      agents["~/.npm-global — claude, opencode, kimi, coderabbit<br>(self-updating, hence not in the image)"]
       state["logins, MCP + rtk config, opencode.json,<br>.gitconfig, ~/.claude/projects, opencode.db, history"]
       rules["~/.claude/rules/agents.md<br>~/.config/opencode/rules/agents.md"]
     end

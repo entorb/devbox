@@ -159,6 +159,9 @@ case "${1-}" in
       # existing volumes predate kimi: install it there, else let it upgrade itself
       kimi --version >/dev/null 2>&1 || npm install -g @moonshot-ai/kimi-code@latest || true
       kimi upgrade -y || true
+      # existing volumes predate coderabbit: install it there, else let it upgrade itself
+      coderabbit --version >/dev/null 2>&1 || npm install -g coderabbit@latest || true
+      npm install -g coderabbit@latest || true
       rtk init --global --auto-patch </dev/null
       rtk init --global --opencode --auto-patch </dev/null
       for agent in --claude --opencode; do
@@ -377,9 +380,9 @@ parse_ports "$@"
 shift "$port_args"
 if [[ ${1-} == -- ]]; then shift; fi
 
-# no command: straight into opencode/claude, then the box shell once it quits; `./devbox bash` still
+# no command: straight into opencode, then the box shell once it quits; `./devbox bash` still
 # gets a plain shell
-(($#)) || set -- bash -lc 'claude; exec bash -l'
+(($#)) || set -- bash -lc 'opencode; exec bash -l'
 
 # nothing inside the box knows which of its ports left the container
 [[ -z $port_list ]] || echo "devbox: publishing${port_list} on 127.0.0.1" >&2
@@ -411,6 +414,6 @@ docker run --rm -i $([[ -t 0 ]] && echo -t) \
   -e HOST=0.0.0.0 \
   -e STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
   -e STREAMLIT_SERVER_HEADLESS=true \
-  -e npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli,@moonshot-ai/kimi-code \
+  -e npm_config_allow_scripts=@anthropic-ai/claude-code,opencode-ai,@opencode/cli,@moonshot-ai/kimi-code,coderabbit \
   ${git_env[@]+"${git_env[@]}"} \
   "$IMAGE" "$@"

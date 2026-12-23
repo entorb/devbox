@@ -348,14 +348,19 @@ if ((${#nm_vols[@]})); then
   fi
 fi
 
-# AGENTS-template.md, read-only, in both agents' rules directories -- not over their own rule
-# files, so the instructions rtk and ctx7 installed at image build keep working alongside it.
-# The repo's own AGENTS.md describes this repo and stays outside the box.
+# AGENTS-template.md, read-only, into Claude's rules dir and at a neutral path for tool-config.
+# OpenCode and kiro-cli get the content via ~/.config/opencode/AGENTS.md and ~/.kiro/steering/,
+# written by tool-config.sh (survives without the bind mount between runs).
 RULES="$DIR/AGENTS-template.md"
 agents=()
 if [[ -f $RULES ]]; then
-  agents=(-v "$RULES:/home/t/.config/opencode/rules/agents.md:ro"
-    -v "$RULES:/home/t/.claude/rules/agents.md:ro")
+  agents=(-v "$RULES:/home/t/.claude/rules/agents.md:ro"
+    -v "$RULES:/opt/agents-template.md:ro")
+  # host kiro-cli steering: split AGENTS-template.md into style.md and agents.md, same as
+  # tool-config.sh does for the container. Runs on every invocation; awk is fast.
+  mkdir -p "$HOME/.kiro/steering"
+  awk '/^## Caveman Speech/{found=1} found' "$RULES" >"$HOME/.kiro/steering/style.md"
+  awk '/^## Caveman Speech/{exit} 1' "$RULES" >"$HOME/.kiro/steering/agents.md"
 fi
 
 # no provider keys from the host env: agents log in inside the box and the credentials stay in

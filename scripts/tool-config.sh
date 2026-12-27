@@ -78,6 +78,21 @@ shrink "$HOME/.config/opencode/AGENTS.md" '<!-- CODEGRAPH_START -->' '<!-- CODEG
 shrink "$HOME/.config/opencode/AGENTS.md" '<!-- context7 -->' '<!-- context7 -->' "$c7"
 [ ! -f "$HOME/.claude/rules/context7.md" ] || echo "$c7" >"$HOME/.claude/rules/context7.md"
 
+# Kimi Code MCP: user-level HTTP server. At build the URL is OAuth-ready; `devbox update`
+# adds the bearer key when one is configured. Re-runs preserve unrelated server settings.
+kimi_mcp=$HOME/.kimi-code/mcp.json
+mkdir -p "${kimi_mcp%/*}"
+[ -f "$kimi_mcp" ] || echo '{}' >"$kimi_mcp"
+jq --arg key "${CONTEXT7_KEY:-}" '
+  .mcpServers.context7 = (
+    (.mcpServers.context7 // {})
+    | del(.command, .args, .transport, .headers, .bearerTokenEnvVar)
+    | .url = "https://mcp.context7.com/mcp"
+    | if $key != "" then .headers = {"Authorization": ("Bearer " + $key)} else . end
+  )
+' "$kimi_mcp" >"$kimi_mcp.new"
+mv "$kimi_mcp.new" "$kimi_mcp"
+
 # kiro-cli MCP: context7 + codegraph. Key only available during `devbox update`, not at build.
 # Skip at build time; `devbox update` re-runs tool-config with the key in env.
 if [ -n "${CONTEXT7_KEY:-}" ]; then

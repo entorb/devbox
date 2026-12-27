@@ -144,6 +144,12 @@ cross — they are real files on the bind mount.
 
 `./devbox reset` drops those volumes along with the home volume — reinstall inside afterwards.
 
+## Context7
+
+Kimi Code's user-level Context7 server lives in `~/.kimi-code/mcp.json`. `./devbox update` adds
+`CONTEXT7_KEY` from `.env` as its bearer token. Without a key, the HTTP entry is OAuth-ready:
+run `/mcp-config login context7` inside Kimi Code, then `/mcp` to check the connection.
+
 ## CodeGraph
 
 Installed in the image (`/usr/local/bin/codegraph`) and wired into both agents as an MCP server.

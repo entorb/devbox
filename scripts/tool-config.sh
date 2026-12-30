@@ -133,15 +133,16 @@ bin="$HOME/bin"
 mkdir -p "$bin"
 profile="$HOME/.profile"
 [ -f "$profile" ] || : >"$profile"
-grep -qx 'PATH="$HOME/bin:$PATH"' "$profile" || {
-  printf '\n# user scripts in ~/bin\nPATH="$HOME/bin:$PATH"\n' >>"$profile"
+grep -qxF "PATH=\"\$HOME/bin:\$PATH\"" "$profile" || {
+  printf "\n# user scripts in ~/bin\nPATH=\"\$HOME/bin:\$PATH\"\n" >>"$profile"
 }
 
-# coderabbit review helper: runs `coderabbit review --include-untracked > review.txt`
+# coderabbit review helper: runs `coderabbit review --include-untracked --fresh > review.txt`
 # in the directory it is invoked from.
 cat >"$bin/coderabbit.sh" <<'EOF'
 #!/bin/sh
-coderabbit review --include-untracked > review.txt
+coderabbit review --include-untracked --fresh > review.txt
+echo "review / fix the code review suggestions in @review.txt regarding the unpushed changes"
 EOF
 chmod +x "$bin/coderabbit.sh"
 

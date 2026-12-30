@@ -125,6 +125,26 @@ if [ -n "${GIT_AUTHOR_NAME:-}" ] && [ -n "${GIT_AUTHOR_EMAIL:-}" ]; then
   git config --global user.email "$GIT_AUTHOR_EMAIL"
 fi
 
+# ~/bin on PATH: user scripts in the home volume, survive resets.
+# devbox starts bash -lc (a login shell), which reads ~/.profile; the base profile adds an
+# existing ~/bin to PATH. The explicit line below covers boxes whose profile lacks it.
+# Re-run safe: dir created once, PATH line added once.
+bin="$HOME/bin"
+mkdir -p "$bin"
+profile="$HOME/.profile"
+[ -f "$profile" ] || : >"$profile"
+grep -qx 'PATH="$HOME/bin:$PATH"' "$profile" || {
+  printf '\n# user scripts in ~/bin\nPATH="$HOME/bin:$PATH"\n' >>"$profile"
+}
+
+# coderabbit review helper: runs `coderabbit review --include-untracked > review.txt`
+# in the directory it is invoked from.
+cat >"$bin/coderabbit.sh" <<'EOF'
+#!/bin/sh
+coderabbit review --include-untracked > review.txt
+EOF
+chmod +x "$bin/coderabbit.sh"
+
 # The box's own venv dir. uv puts it at <repo>/.venv-box (UV_PROJECT_ENVIRONMENT), inside a
 # bind-mounted host repo, so it must stay out of git without editing every repo's .gitignore.
 # ~/.config/git/ignore is git's default excludesFile, no core.excludesFile needed.

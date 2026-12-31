@@ -14,6 +14,7 @@ Commit after each feature, format: `<type>: <description>`
 - if a complex problem was solved or a bug fixed, update the nearest AGENTS.md to prevent similar issues
 - if many tokens were used on a task, suggest ways for token reduction
 - if you write scripts, that can/should be reused for other agent tasks, propose to store it to the repo in `./scripts/`
+- ask many questions to fine-specify the requirements
 
 ## How-to fix Dependency Vulnerabilities that collide with cooldown
 
